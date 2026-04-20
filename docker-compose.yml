@@ -1,0 +1,28 @@
+
+services:
+  gateway-api:
+    build: .
+    ports:
+      - "8000:8000"
+    env_file:
+      - .env
+    depends_on:
+      - db
+      - cache
+
+  db:
+    image: postgres:15
+    environment:
+      POSTGRES_USER: user
+      POSTGRES_PASSWORD: pass
+      POSTGRES_DB: gateway
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      # Drop your database.py SQL script here to auto-initialize the tables
+      - ./database.py:/docker-entrypoint-initdb.d/init.sql 
+
+  cache:
+    image: redis:7
+
+volumes:
+  postgres_data:
